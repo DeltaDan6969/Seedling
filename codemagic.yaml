@@ -26,6 +26,9 @@ definitions:
         xcode-project build-ipa \
           --workspace "$XCODE_WORKSPACE" \
           --scheme "$XCODE_SCHEME"
+    - &verify
+      name: Check embedded frameworks
+      script: bash scripts/verify_ipa.sh
 
 workflows:
   # Uploads to App Store Connect. Add yourself as an *internal* tester and the
@@ -47,6 +50,7 @@ workflows:
       - *bootstrap
       - *signing
       - *build
+      - *verify
     artifacts:
       - build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
@@ -74,6 +78,7 @@ workflows:
       - *bootstrap
       - *signing
       - *build
+      - *verify
     artifacts:
       - build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
