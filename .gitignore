@@ -1,0 +1,8 @@
+Submodules/
+Seedling.xcodeproj/
+Seedling/Resources/cacert.pem
+build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+.DS_Store

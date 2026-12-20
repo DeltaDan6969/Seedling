@@ -1,0 +1,79 @@
+# Codemagic CI for Seedling.
+# Before the first build:
+#   1. Codemagic → Team settings → Integrations → Developer Portal: add an App Store Connect
+#      API key and name it exactly "Seedling ASC" (or change the name below).
+#   2. Change BUNDLE_ID below (twice per workflow) to something unique, e.g. com.yourname.seedling.
+#   3. For TestFlight: create the app in App Store Connect with that bundle ID first.
+#   4. For Ad Hoc: register your iPhone's UDID in the Apple Developer portal first.
+
+definitions:
+  env_vars: &env_vars
+    BUNDLE_ID: com.yourname.seedling
+    XCODE_WORKSPACE: Seedling.xcworkspace
+    XCODE_SCHEME: Seedling
+  scripts:
+    - &bootstrap
+      name: Build libtorrent + generate Xcode project
+      script: |
+        chmod +x scripts/bootstrap.sh
+        ./scripts/bootstrap.sh
+    - &signing
+      name: Apply signing profiles
+      script: xcode-project use-profiles
+    - &build
+      name: Build IPA
+      script: |
+        xcode-project build-ipa \
+          --workspace "$XCODE_WORKSPACE" \
+          --scheme "$XCODE_SCHEME"
+
+workflows:
+  # Uploads to App Store Connect. Add yourself as an *internal* tester and the
+  # build installs through the TestFlight app (internal builds skip beta review).
+  testflight:
+    name: Seedling → TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 120
+    integrations:
+      app_store_connect: Seedling ASC
+    environment:
+      xcode: latest
+      vars:
+        <<: *env_vars
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.yourname.seedling
+    scripts:
+      - *bootstrap
+      - *signing
+      - *build
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: false
+
+  # Signed for your registered devices only. Install from the link Codemagic
+  # shows on the build page, or with Apple Configurator / Sideloadly.
+  adhoc:
+    name: Seedling → Ad Hoc IPA
+    instance_type: mac_mini_m2
+    max_build_duration: 120
+    integrations:
+      app_store_connect: Seedling ASC
+    environment:
+      xcode: latest
+      vars:
+        <<: *env_vars
+      ios_signing:
+        distribution_type: ad_hoc
+        bundle_identifier: com.yourname.seedling
+    scripts:
+      - *bootstrap
+      - *signing
+      - *build
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
