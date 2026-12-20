@@ -1,14 +1,14 @@
 # Codemagic CI for Seedling.
 # Before the first build:
-#   1. Codemagic → Team settings → Integrations → Developer Portal: add an App Store Connect
-#      API key and name it exactly "Seedling ASC" (or change the name below).
-#   2. Change BUNDLE_ID below (twice per workflow) to something unique, e.g. com.yourname.seedling.
+#   1. Codemagic → Team settings → Integrations → Developer Portal: the App Store Connect
+#      API key "Rotalight App Store" (shared by all apps in the team) is used below.
+#   2. The bundle ID com.deltadan.seedling appears twice per workflow; keep them the same.
 #   3. For TestFlight: create the app in App Store Connect with that bundle ID first.
 #   4. For Ad Hoc: register your iPhone's UDID in the Apple Developer portal first.
 
 definitions:
   env_vars: &env_vars
-    BUNDLE_ID: com.yourname.seedling
+    BUNDLE_ID: com.deltadan.seedling
     XCODE_WORKSPACE: Seedling.xcworkspace
     XCODE_SCHEME: Seedling
   scripts:
@@ -35,14 +35,14 @@ workflows:
     instance_type: mac_mini_m2
     max_build_duration: 120
     integrations:
-      app_store_connect: Seedling ASC
+      app_store_connect: Rotalight App Store
     environment:
       xcode: latest
       vars:
         <<: *env_vars
       ios_signing:
         distribution_type: app_store
-        bundle_identifier: com.yourname.seedling
+        bundle_identifier: com.deltadan.seedling
     scripts:
       - *bootstrap
       - *signing
@@ -62,14 +62,14 @@ workflows:
     instance_type: mac_mini_m2
     max_build_duration: 120
     integrations:
-      app_store_connect: Seedling ASC
+      app_store_connect: Rotalight App Store
     environment:
       xcode: latest
       vars:
         <<: *env_vars
       ios_signing:
         distribution_type: ad_hoc
-        bundle_identifier: com.yourname.seedling
+        bundle_identifier: com.deltadan.seedling
     scripts:
       - *bootstrap
       - *signing
