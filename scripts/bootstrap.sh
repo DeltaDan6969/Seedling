@@ -31,6 +31,18 @@ git -C Submodules/LibTorrent-Swift submodule update --init --recursive
 sed -i '' 's/DEVELOPMENT_TEAM = D59DHVRS87;/DEVELOPMENT_TEAM = "";/g' \
   Submodules/LibTorrent-Swift/LibTorrent.xcodeproj/project.pbxproj
 
+# The wrapper doesn't expose libtorrent's connection limit (how many peers and seeds it talks to at once);
+# add it as Session.Settings.maxConnections. Safe to run again: it only patches once.
+LT_SETTINGS=Submodules/LibTorrent-Swift/LibTorrent/Core/SessionSettings
+if ! grep -q maxConnections "$LT_SETTINGS/SessionSettings.h"; then
+  perl -0pi -e 's/(\@property \(readwrite, nonatomic\) NSInteger maxUploadingTorrents;\n)/$1\@property (readwrite, nonatomic) NSInteger maxConnections;\n/' \
+    "$LT_SETTINGS/SessionSettings.h"
+  perl -0pi -e 's/(    settings\.set_int\(lt::settings_pack::active_seeds, \(int\)_maxUploadingTorrents\);\n)/$1    if (_maxConnections > 0) settings.set_int(lt::settings_pack::connections_limit, (int)_maxConnections);\n/' \
+    "$LT_SETTINGS/SessionSettings.mm"
+  grep -q maxConnections "$LT_SETTINGS/SessionSettings.h" && grep -q connections_limit "$LT_SETTINGS/SessionSettings.mm" \
+    || { echo "Couldn't add the connection limit to LibTorrent-Swift" >&2; exit 1; }
+fi
+
 echo "==> Generating libtorrent Xcode project (cmake)"
 if [ ! -d Submodules/LibTorrent-Swift/libtorrent-build/libtorrent.xcodeproj ]; then
   zsh Submodules/LibTorrent-Swift/make.sh

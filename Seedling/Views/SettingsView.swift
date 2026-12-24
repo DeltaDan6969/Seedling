@@ -37,6 +37,14 @@ struct SettingsView: View {
                     Text("0 means no limit.")
                 }
 
+                Section {
+                    Stepper("Peers and seeds at once: \(prefs.maxConnections)", value: $prefs.maxConnections, in: 50...1000, step: 50)
+                } header: {
+                    Text("Connections")
+                } footer: {
+                    Text("How many peers and seeds Seedling connects to at once, across all downloads. More can speed up a busy download, but uses more battery and data. It can't add peers that aren't there: a download with few seeds stays slow.")
+                }
+
                 Section("Network") {
                     Toggle("DHT (find peers without trackers)", isOn: $prefs.dht)
                     Toggle("Local peer discovery", isOn: $prefs.lsd)

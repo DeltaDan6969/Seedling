@@ -11,7 +11,7 @@ Seedling is a BitTorrent client for iPhone and iPad, built in the style of uTorr
 - See each download's trackers, add your own, force a re-check or force a re-announce
 - Keep downloading in the background (with a silent-audio keep-alive) and get a notification when a download finishes
 - Open, share or show a finished file in the Files app straight from the app
-- Settings: speed limits, queue limits, DHT, local peer discovery, µTP, UPnP, NAT-PMP, listening port and encryption
+- Settings: speed limits, queue limits, how many peers and seeds to connect to at once (50 to 1,000, default 200), DHT, local peer discovery, µTP, UPnP, NAT-PMP, listening port and encryption
 
 ## Project layout
 ```

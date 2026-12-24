@@ -15,6 +15,9 @@ final class Preferences: ObservableObject {
     @Published var maxDownloading: Int { didSet { d.set(maxDownloading, forKey: "maxDownloading") } }
     @Published var maxSeeding: Int { didSet { d.set(maxSeeding, forKey: "maxSeeding") } }
 
+    // Connections: how many peers and seeds to talk to at once, across all downloads
+    @Published var maxConnections: Int { didSet { d.set(maxConnections, forKey: "maxConnections") } }
+
     // Network
     @Published var dht: Bool { didSet { d.set(dht, forKey: "dht") } }
     @Published var lsd: Bool { didSet { d.set(lsd, forKey: "lsd") } }
@@ -34,7 +37,7 @@ final class Preferences: ObservableObject {
     private init() {
         d.register(defaults: [
             "maxDownloadKBps": 0, "maxUploadKBps": 0,
-            "maxActive": 6, "maxDownloading": 4, "maxSeeding": 4,
+            "maxActive": 6, "maxDownloading": 4, "maxSeeding": 4, "maxConnections": 200,
             "dht": true, "lsd": true, "utp": true, "upnp": true, "natpmp": true,
             "port": 6881, "encryption": 0,
             "backgroundDownloads": true, "notifyOnFinish": true,
@@ -45,6 +48,7 @@ final class Preferences: ObservableObject {
         maxActive = d.integer(forKey: "maxActive")
         maxDownloading = d.integer(forKey: "maxDownloading")
         maxSeeding = d.integer(forKey: "maxSeeding")
+        maxConnections = d.integer(forKey: "maxConnections")
         dht = d.bool(forKey: "dht")
         lsd = d.bool(forKey: "lsd")
         utp = d.bool(forKey: "utp")
@@ -71,6 +75,8 @@ final class Preferences: ObservableObject {
         s.maxActiveTorrents = maxActive == 0 ? -1 : maxActive
         s.maxDownloadingTorrents = maxDownloading == 0 ? -1 : maxDownloading
         s.maxUploadingTorrents = maxSeeding == 0 ? -1 : maxSeeding
+        // libtorrent's own default is 200; more lets a busy download reach more peers and seeds.
+        s.maxConnections = min(max(maxConnections, 20), 1000)
 
         s.maxDownloadSpeed = UInt(max(0, maxDownloadKBps) * 1024)
         s.maxUploadSpeed = UInt(max(0, maxUploadKBps) * 1024)
