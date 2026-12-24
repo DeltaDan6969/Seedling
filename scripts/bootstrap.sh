@@ -10,7 +10,8 @@ LIBTORRENT_SWIFT_COMMIT="3fb5883196f02108d3ae4bc712cc8b1dba620504"
 
 export BUNDLE_ID="${BUNDLE_ID:-com.example.seedling}"
 export DEVELOPMENT_TEAM="${DEVELOPMENT_TEAM:-}"
-export BUILD_NUMBER="${BUILD_NUMBER:-1}"
+# The TestFlight workflow sets SEEDLING_BUILD_NUMBER (latest App Store Connect build + 1).
+export BUILD_NUMBER="${SEEDLING_BUILD_NUMBER:-${BUILD_NUMBER:-1}}"
 
 echo "==> Installing build tools"
 brew list boost   >/dev/null 2>&1 || brew install boost

@@ -12,6 +12,34 @@ definitions:
     XCODE_WORKSPACE: Seedling.xcworkspace
     XCODE_SCHEME: Seedling
   scripts:
+    - &build_number
+      name: Set build number (latest TestFlight / App Store build + 1)
+      script: |
+        #!/usr/bin/env bash
+        set -euo pipefail
+        # Codemagic's own build counter can repeat a number App Store Connect already has
+        # ("an attribute with a value that has already been used"), so ask Apple instead.
+        APP_ID=$(app-store-connect apps list --bundle-id-identifier "$BUNDLE_ID" --strict-match-identifier --json \
+          | python3 -c 'import json,sys; a=json.load(sys.stdin); print(a[0]["id"] if a else "")')
+        [ -n "$APP_ID" ] || { echo "No App Store Connect app with bundle ID $BUNDLE_ID"; exit 1; }
+        # TestFlight-only builds are invisible to get-latest-app-store-build-number, so check both.
+        # A lookup that finds nothing counts as 0; its output stays in the log.
+        latest() {
+          local out
+          if out=$(app-store-connect "$1" "$APP_ID" 2>&1); then
+            out=$(echo "$out" | tail -n 1 | tr -d '[:space:]')
+            [[ "$out" =~ ^[0-9]+$ ]] && { echo "$out"; return; }
+          fi
+          echo "  $1 returned no build number: $out" >&2
+          echo 0
+        }
+        TESTFLIGHT=$(latest get-latest-testflight-build-number)
+        APP_STORE=$(latest get-latest-app-store-build-number)
+        LATEST=$(( TESTFLIGHT > APP_STORE ? TESTFLIGHT : APP_STORE ))
+        echo "Latest TestFlight build: $TESTFLIGHT, latest App Store build: $APP_STORE"
+        # scripts/bootstrap.sh uses it as BUILD_NUMBER, which project.yml reads (Codemagic sets its own BUILD_NUMBER).
+        echo "SEEDLING_BUILD_NUMBER=$((LATEST + 1))" >> "$CM_ENV"
+        echo "Build number set to $((LATEST + 1))"
     - &bootstrap
       name: Build libtorrent + generate Xcode project
       script: |
@@ -47,6 +75,7 @@ workflows:
         distribution_type: app_store
         bundle_identifier: com.deltadan.seedling
     scripts:
+      - *build_number
       - *bootstrap
       - *signing
       - *build
